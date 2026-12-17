@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, SITE } from '../lib/posts.js';
+const posts = await getPosts();
+---
+<Base title="Giới thiệu">
+  <article class="prose about">
+    <h1>Xin chào, mình là {SITE.author}</h1>
+    <p>Sinh viên Dược. {SITE.name} là nơi mình gom lại các slide động, mô phỏng tương tác và video ngắn mình làm trong lúc học, để bạn nào cần thì xem lại cho dễ.</p>
+
+    <h2>Vì sao có trang này</h2>
+    <p>Mình làm video kiến thức trên TikTok trước. Gần đây mình bắt đầu dựng slide HTML động để học, và thấy video 1 phút thì không đủ chỗ cho slide. Trang này giữ slide, tóm tắt và nguồn tham khảo của từng bài ở một chỗ, tìm được bằng mã số trong video.</p>
+
+    <h2>Lưu ý về nội dung</h2>
+    <p>Đây là ghi chép học tập của sinh viên, không thay thế giáo trình, bài giảng hay tư vấn của dược sĩ và bác sĩ. Mỗi bài có ghi nguồn tham khảo. Nếu bạn thấy chỗ sai, nhắn mình qua email, mình sẽ sửa và ghi rõ ngày sửa.</p>
+
+    <p>Đến nay: {posts.length} bài.</p>
+
+    <div class="buttons">
+      <a class="btn" href={`mailto:${SITE.email}`}>Email: {SITE.email}</a>
+      <a class="btn ghost" href={SITE.tiktok} target="_blank" rel="noopener">TikTok {SITE.tiktokHandle}</a>
+    </div>
+  </article>
+</Base>

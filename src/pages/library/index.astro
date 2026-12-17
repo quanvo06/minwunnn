@@ -1,0 +1,114 @@
+---
+import Base from '../../layouts/Base.astro';
+import CodeBox from '../../components/CodeBox.astro';
+import { getPosts, TYPE_LABEL, vnSlug } from '../../lib/posts.js';
+
+const posts = await getPosts();
+const tagCount = new Map();
+for (const p of posts) for (const t of p.data.tags) tagCount.set(t, (tagCount.get(t) || 0) + 1);
+const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+const types = [...new Set(posts.map((p) => p.data.type))];
+---
+<Base title="Kho bài" description="Tìm bài theo tên, tag hoặc mã số trong video.">
+  <h1>Kho bài</h1>
+  <p class="lead">Tìm theo tên bài hoặc tag, lọc theo loại, hoặc nhập mã số thấy trong video.</p>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="Tìm bài, ví dụ: beta, nhũ tương…" aria-label="Tìm bài" />
+    <CodeBox compact />
+  </div>
+
+  {types.length > 1 && (
+    <div class="chips" data-group="loai">
+      <button class="chip on" data-value="">Tất cả</button>
+      {types.map((t) => <button class="chip" data-value={t}>{TYPE_LABEL[t]}</button>)}
+    </div>
+  )}
+  {tags.length > 0 && (
+    <div class="chips" data-group="tag">
+      <button class="chip on" data-value="">Mọi tag</button>
+      {tags.map((t) => <button class="chip" data-value={vnSlug(t)}>{t}</button>)}
+    </div>
+  )}
+
+  <p class="count" id="count">{posts.length} bài</p>
+
+  <div class="list" id="list">
+    {posts.map((p) => (
+      <a
+        class="row"
+        href={`/library/${p.slug}`}
+        data-type={p.data.type}
+        data-tags={p.data.tags.map((t) => vnSlug(t)).join(' ')}
+        data-search={vnSlug([p.data.title, p.data.summary, ...p.data.tags, String(p.data.code)].join(' ')).replace(/-/g, ' ')}
+      >
+        <span class="row-code">{p.data.code}</span>
+        <span class="row-main">
+          <strong>{p.data.title}</strong>
+          <span class="row-sum">{p.data.summary}</span>
+          <span class="tags">
+            <span class="pill">{TYPE_LABEL[p.data.type]}</span>
+            {p.data.tags.map((t) => <span class="tag">{t}</span>)}
+          </span>
+        </span>
+      </a>
+    ))}
+  </div>
+  <p class="empty" id="none" hidden>Không có bài nào khớp. Thử từ khóa khác hoặc bỏ bộ lọc.</p>
+</Base>
+
+<script>
+  const norm = (s) =>
+    String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
+      .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+  const params = new URLSearchParams(location.search);
+  const state = { q: params.get('q') || '', tag: params.get('tag') || '', loai: params.get('loai') || '' };
+
+  // /library?ma=12 (ô mã số khi tắt JavaScript) -> /12
+  const ma = (params.get('ma') || '').replace(/\D/g, '');
+  if (ma) location.replace('/' + ma);
+
+  const q = document.getElementById('q');
+  const rows = [...document.querySelectorAll('#list .row')];
+  const count = document.getElementById('count');
+  const none = document.getElementById('none');
+  q.value = state.q;
+
+  function syncChips() {
+    document.querySelectorAll('.chips').forEach((g) => {
+      const key = g.dataset.group;
+      g.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.value === state[key]));
+    });
+  }
+
+  function apply() {
+    const words = norm(state.q).split(' ').filter(Boolean);
+    let n = 0;
+    rows.forEach((r) => {
+      const ok =
+        (!state.loai || r.dataset.type === state.loai) &&
+        (!state.tag || r.dataset.tags.split(' ').includes(state.tag)) &&
+        words.every((w) => r.dataset.search.includes(w));
+      r.hidden = !ok;
+      if (ok) n++;
+    });
+    count.textContent = n + ' bài';
+    none.hidden = n !== 0;
+    const p = new URLSearchParams();
+    for (const k of ['q', 'tag', 'loai']) if (state[k]) p.set(k, state[k]);
+    history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+    syncChips();
+  }
+
+  q.addEventListener('input', () => { state.q = q.value; apply(); });
+  document.querySelectorAll('.chips').forEach((g) => {
+    g.addEventListener('click', (e) => {
+      const c = e.target.closest('.chip');
+      if (!c) return;
+      state[g.dataset.group] = c.dataset.value;
+      apply();
+    });
+  });
+  apply();
+</script>

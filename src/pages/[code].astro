@@ -1,0 +1,26 @@
+---
+// /12 -> /library/<slug>. Mã số gõ tay từ video TikTok.
+import { getPosts } from '../lib/posts.js';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((p) => ({ params: { code: String(p.data.code) }, props: { slug: p.slug, title: p.data.title } }));
+}
+
+const { slug, title } = Astro.props;
+const target = `/library/${slug}`;
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={target} />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <p>Đang mở <a href={target}>{title}</a>…</p>
+    <script is:inline define:vars={{ target }}>location.replace(target);</script>
+  </body>
+</html>

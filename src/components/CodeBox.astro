@@ -1,0 +1,30 @@
+---
+// Ô nhập mã số thấy trong video TikTok. Gõ 12 -> chuyển tới /12 -> trang bài.
+const { compact = false } = Astro.props;
+---
+<form class={`codebox ${compact ? 'compact' : ''}`} action="/library" method="get" data-codebox>
+  <label for={compact ? 'code-c' : 'code-main'}>Có mã số từ video?</label>
+  <div class="codebox-row">
+    <input
+      id={compact ? 'code-c' : 'code-main'}
+      name="ma"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      autocomplete="off"
+      placeholder="Ví dụ: 12"
+      aria-label="Nhập mã số bài"
+    />
+    <button type="submit">Mở bài</button>
+  </div>
+</form>
+<script>
+  document.querySelectorAll('[data-codebox]').forEach((form) => {
+    form.addEventListener('submit', (e) => {
+      const input = form.querySelector('input');
+      const v = (input.value || '').replace(/\D/g, '');
+      e.preventDefault();
+      if (v) window.location.href = '/' + v;
+      else input.focus();
+    });
+  });
+</script>

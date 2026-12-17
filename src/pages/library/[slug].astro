@@ -1,0 +1,92 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { render } from 'astro:content';
+import { getPosts, TYPE_LABEL, formatDate, SITE } from '../../lib/posts.js';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.slug }, props: { post, posts } }));
+}
+
+const { post, posts } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const hasBody = Boolean(post.body && post.body.trim());
+
+const related = posts
+  .filter((p) => p.id !== post.id)
+  .map((p) => ({ p, score: p.data.tags.filter((t) => d.tags.includes(t)).length }))
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map((x) => x.p);
+
+const isWeb = d.type === 'web';
+const slideHref = d.slide;
+---
+<Base title={d.title} description={d.summary}>
+  <article class="post">
+    <p class="crumbs"><a href="/library">Kho bài</a> / Mã {d.code}</p>
+    <h1>{d.title}</h1>
+    <p class="meta">
+      <span class="pill">{TYPE_LABEL[d.type]}</span>
+      {d.tags.map((t) => <span class="tag">{t}</span>)}
+      {d.date && <span>Đăng {formatDate(d.date)}</span>}
+      {d.updated && <span>· Sửa {formatDate(d.updated)}</span>}
+    </p>
+    <p class="lead">{d.summary}</p>
+
+    {slideHref && !isWeb && (
+      <section class="slide-frame">
+        <iframe src={slideHref} title={`Slide: ${d.title}`} loading="lazy" allowfullscreen></iframe>
+        <a class="btn" href={slideHref} target="_blank" rel="noopener">Mở slide toàn màn hình ↗</a>
+      </section>
+    )}
+    {slideHref && isWeb && (
+      <p><a class="btn" href={slideHref} target="_blank" rel="noopener">Mở dự án ↗</a></p>
+    )}
+
+    {d.tiktok && (
+      <p><a class="btn ghost" href={d.tiktok} target="_blank" rel="noopener">Xem video trên TikTok ↗</a></p>
+    )}
+
+    {d.key_points && d.key_points.length > 0 && (
+      <section>
+        <h2>Ý chính</h2>
+        <ul>{d.key_points.map((k) => <li>{k}</li>)}</ul>
+      </section>
+    )}
+
+    {d.story && (
+      <section>
+        <h2>Câu chuyện làm bài</h2>
+        <p>{d.story}</p>
+      </section>
+    )}
+
+    {hasBody && (
+      <section class="prose"><Content /></section>
+    )}
+
+    {d.skills && d.skills.length > 0 && (
+      <p class="meta">Kỹ năng: {d.skills.join(', ')}</p>
+    )}
+
+    {d.sources && d.sources.length > 0 && (
+      <section class="sources">
+        <h2>Nguồn tham khảo</h2>
+        <ul>{d.sources.map((s) => <li>{s}</li>)}</ul>
+      </section>
+    )}
+
+    <p class="note">Ghi chép học tập của sinh viên, không thay thế tư vấn chuyên môn. Thấy sai? Báo mình qua <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('Góp ý bài ' + d.code)}`}>email</a>.</p>
+  </article>
+
+  {related.length > 0 && (
+    <section>
+      <h2>Bài liên quan</h2>
+      <div class="grid">{related.map((p) => <PostCard post={p} />)}</div>
+    </section>
+  )}
+</Base>

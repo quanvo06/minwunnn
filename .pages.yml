@@ -1,0 +1,84 @@
+# Cấu hình Pages CMS (app.pagescms.org): form đăng bài trên web.
+# Slide: 1 file HTML tự chứa, chỉ bài nào có slide. Lưu vào public/slides.
+media:
+  input: public/slides
+  output: /slides
+
+content:
+  - name: posts
+    label: Bài đăng
+    type: collection
+    path: src/content/posts
+    filename: "{primary}.md"
+    view:
+      primary: title
+      fields: [code, title, date, hidden]
+      default:
+        sort: code
+        order: desc
+    fields:
+      # 3 trường bắt buộc + mã số
+      - name: title
+        label: Tiêu đề
+        type: string
+        required: true
+      - name: code
+        label: Mã số
+        description: Xem mã kế tiếp ở minwunnn.pages.dev/ma-moi. Không dùng lại mã cũ.
+        type: number
+        required: true
+      - name: tags
+        label: Tag (1–3)
+        description: Ví dụ tim mạch, kháng sinh, bào chế
+        type: string
+        list:
+          min: 1
+          max: 3
+        required: true
+      - name: summary
+        label: Tóm tắt
+        description: 1–2 câu, hiện trên thẻ bài và kết quả tìm kiếm
+        type: text
+        required: true
+      # Tùy chọn
+      - name: type
+        label: Loại
+        type: select
+        default: slide
+        options:
+          values:
+            - { value: slide, label: Slide }
+            - { value: video, label: Chỉ video }
+            - { value: web, label: Dự án web }
+      - name: date
+        label: Ngày đăng
+        type: date
+      - name: slide
+        label: File slide (1 file HTML, nếu bài có slide)
+        type: file
+      - name: tiktok
+        label: Link video TikTok
+        type: string
+      - name: key_points
+        label: Ý chính
+        type: string
+        list: true
+      - name: sources
+        label: Nguồn tham khảo
+        type: string
+        list: true
+      - name: featured
+        label: Bài nổi bật (hiện đầu trang chủ)
+        type: boolean
+        default: false
+      - name: hidden
+        label: Bản nháp (chưa hiện trên site)
+        type: boolean
+        default: false
+      - name: updated
+        label: Ngày sửa gần nhất
+        description: Điền khi sửa lỗi nội dung
+        type: date
+      - name: body
+        label: Ghi chú thêm
+        type: rich-text

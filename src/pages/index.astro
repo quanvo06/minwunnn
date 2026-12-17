@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import CodeBox from '../components/CodeBox.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPosts, lastUpdated, formatDate, SITE } from '../lib/posts.js';
+
+const posts = await getPosts();
+const featured = posts.filter((p) => p.data.featured).slice(0, 3);
+const latest = posts.filter((p) => !p.data.featured).slice(0, 6);
+const updated = lastUpdated(posts);
+---
+<Base>
+  <section class="hero">
+    <h1>Học Dược bằng hình động.</h1>
+    <p class="lead">{SITE.tagline} Mỗi bài có tóm tắt, slide xem ngay trên trình duyệt và video đi kèm.</p>
+    <CodeBox />
+    <p class="hint">Mã số nằm ở khung cuối video và bình luận ghim trên TikTok {SITE.tiktokHandle}.</p>
+  </section>
+
+  {posts.length === 0 && (
+    <section class="empty">
+      <p>Kho đang được chuẩn bị. Bài đầu tiên sắp lên.</p>
+    </section>
+  )}
+
+  {featured.length > 0 && (
+    <section>
+      <h2>Bài nổi bật</h2>
+      <div class="grid">{featured.map((p) => <PostCard post={p} />)}</div>
+    </section>
+  )}
+
+  {latest.length > 0 && (
+    <section>
+      <div class="section-head">
+        <h2>Mới nhất</h2>
+        <a href="/library">Xem tất cả →</a>
+      </div>
+      <div class="grid">{latest.map((p) => <PostCard post={p} />)}</div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <p class="stats">Kho hiện có {posts.length} bài{updated && `, cập nhật gần nhất ngày ${formatDate(updated)}`}.</p>
+  )}
+</Base>

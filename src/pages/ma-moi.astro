@@ -1,0 +1,15 @@
+---
+// Trang riêng cho Minh Quân: xem mã số kế tiếp trước khi đăng bài mới. Không có link trên site.
+import Base from '../layouts/Base.astro';
+import { getNextCode, getAllPosts } from '../lib/posts.js';
+const next = await getNextCode();
+const drafts = (await getAllPosts()).filter((p) => p.data.hidden);
+---
+<Base title="Mã kế tiếp">
+  <meta name="robots" content="noindex" slot="head" />
+  <section class="hero">
+    <p class="hint">Dùng mã này cho bài mới:</p>
+    <h1 class="bigcode">{next}</h1>
+    <p class="hint">Muốn gỡ bài thì bật hidden, đừng xóa file, để mã cũ không bị dùng lại. Đang có {drafts.length} bài nháp (hidden).</p>
+  </section>
+</Base>

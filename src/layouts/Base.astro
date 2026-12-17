@@ -1,0 +1,48 @@
+---
+import '../styles/global.css';
+import { SITE } from '../lib/posts.js';
+
+const { title, description = SITE.tagline } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · ${SITE.author}`;
+const path = Astro.url.pathname;
+const active = (p) => (p === '/' ? path === '/' : path.startsWith(p)) ? 'active' : '';
+---
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href="/">{SITE.name}</a>
+        <nav class="nav">
+          <a class={active('/')} href="/">Trang chủ</a>
+          <a class={active('/library')} href="/library">Kho bài</a>
+          <a class={active('/gioi-thieu')} href="/gioi-thieu">Giới thiệu</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <span>Nội dung và thiết kế bởi {SITE.author}</span>
+        <span>
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          ·
+          <a href={SITE.tiktok} rel="noopener" target="_blank">TikTok {SITE.tiktokHandle}</a>
+        </span>
+      </div>
+    </footer>
+  </body>
+</html>
